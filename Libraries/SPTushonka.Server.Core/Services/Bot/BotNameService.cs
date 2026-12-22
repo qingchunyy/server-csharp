@@ -64,6 +64,12 @@ public class BotNameService(
                 ? botHelper.GetPmcNicknameOfMaxLength(botConfig.BotNameLengthLimit, botGenerationDetails.Side)
                 : $"{randomUtil.GetArrayValue(botJsonTemplate.FirstNames)} {(botJsonTemplate.LastNames.Any() ? randomUtil.GetArrayValue(botJsonTemplate.LastNames) : "")}";
 
+            // Override the incomplete name produced by the dumped Tagilla Agro data
+            if (botGenerationDetails.RoleLowercase == "bosstagillaagro")
+            {
+                name = "Shadow of Tagilla";
+            }
+
             name = name.Trim();
 
             // Config is set to add role to end of bot name
