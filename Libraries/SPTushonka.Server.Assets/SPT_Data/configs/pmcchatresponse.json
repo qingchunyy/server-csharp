@@ -1,6 +1,6 @@
 {
   "victim": {
-    "responseChancePercent": 7,
+    "responseChancePercent": 0,
     "responseTypeWeights": {
       "positive": 7,
       "negative": 2,
@@ -11,7 +11,7 @@
     "appendBroToMessageEndChancePercent": 35
   },
   "killer": {
-    "responseChancePercent": 16,
+    "responseChancePercent": 0,
     "responseTypeWeights": {
       "positive": 5,
       "negative": 2,
