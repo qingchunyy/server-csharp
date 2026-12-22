@@ -1,16 +1,16 @@
 {
   "gameVersionWeight": {
-    "standard": 2,
-    "left_behind": 1,
-    "prepare_for_escape": 1,
-    "edge_of_darkness": 4,
-    "unheard_edition": 2
+    "standard": 1,
+    "left_behind": 0,
+    "prepare_for_escape": 0,
+    "edge_of_darkness": 0,
+    "unheard_edition": 0
   },
   "accountTypeWeight": {
-    "0": 75,
-    "1": 1,
-    "256": 2,
-    "512": 2
+    "0": 1,
+    "1": 0,
+    "256": 0,
+    "512": 0
   },
   "vestLoot": {
     "whitelist": [
@@ -553,11 +553,11 @@
   "dogtags": {
     "bear": {
       "default": {
-        "675dc9d37ae1a8792107ca96": 1,
-        "675dcb0545b1a2d108011b2b": 1,
-        "684180bc51bf8645f7067bc8": 1,
-        "684181208d035f60230f63f9": 1,
-        "59f32bb586f774757e1e8442": 35
+        "59f32bb586f774757e1e8442": 10,
+        "675dc9d37ae1a8792107ca96": 5,
+        "675dcb0545b1a2d108011b2b": 3,
+        "684180bc51bf8645f7067bc8": 2,
+        "684181208d035f60230f63f9": 1
       },
       "edge_of_darkness": {
         "6662e9aca7e0b43baa3d5f74": 35,
@@ -576,11 +576,11 @@
     },
     "usec": {
       "default": {
-        "6764207f2fa5e32733055c4a": 1,
-        "6764202ae307804338014c1a": 1,
-        "68418091b5b0c9e4c60f0e7a": 1,
-        "684180ee9b6d80d840042e8a": 1,
-        "59f32c3b86f77472a31742f0": 35
+        "59f32c3b86f77472a31742f0": 10,
+        "6764207f2fa5e32733055c4a": 5,
+        "6764202ae307804338014c1a": 3,
+        "68418091b5b0c9e4c60f0e7a": 2,
+        "684180ee9b6d80d840042e8a": 1
       },
       "edge_of_darkness": {
         "6662e9f37fa79a6d83730fa0": 35,
