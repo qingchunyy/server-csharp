@@ -17,7 +17,7 @@ public sealed class SptLogger<T>(SptLoggerConfiguration configuration, SPTLogger
         loggerDispatcher.Log(
             new SptLogMessage(
                 _category,
-                DateTime.UtcNow,
+                DateTime.Now,
                 LogLevel.Information,
                 Environment.CurrentManagedThreadId,
                 Thread.CurrentThread.Name,
@@ -34,7 +34,7 @@ public sealed class SptLogger<T>(SptLoggerConfiguration configuration, SPTLogger
         loggerDispatcher.Log(
             new SptLogMessage(
                 _category,
-                DateTime.UtcNow,
+                DateTime.Now,
                 LogLevel.Information,
                 Environment.CurrentManagedThreadId,
                 Thread.CurrentThread.Name,
@@ -50,7 +50,7 @@ public sealed class SptLogger<T>(SptLoggerConfiguration configuration, SPTLogger
         loggerDispatcher.Log(
             new SptLogMessage(
                 _category,
-                DateTime.UtcNow,
+                DateTime.Now,
                 LogLevel.Error,
                 Environment.CurrentManagedThreadId,
                 Thread.CurrentThread.Name,
@@ -66,7 +66,7 @@ public sealed class SptLogger<T>(SptLoggerConfiguration configuration, SPTLogger
         loggerDispatcher.Log(
             new SptLogMessage(
                 _category,
-                DateTime.UtcNow,
+                DateTime.Now,
                 LogLevel.Warning,
                 Environment.CurrentManagedThreadId,
                 Thread.CurrentThread.Name,
@@ -82,7 +82,7 @@ public sealed class SptLogger<T>(SptLoggerConfiguration configuration, SPTLogger
         loggerDispatcher.Log(
             new SptLogMessage(
                 _category,
-                DateTime.UtcNow,
+                DateTime.Now,
                 LogLevel.Information,
                 Environment.CurrentManagedThreadId,
                 Thread.CurrentThread.Name,
@@ -97,7 +97,7 @@ public sealed class SptLogger<T>(SptLoggerConfiguration configuration, SPTLogger
         loggerDispatcher.Log(
             new SptLogMessage(
                 _category,
-                DateTime.UtcNow,
+                DateTime.Now,
                 LogLevel.Debug,
                 Environment.CurrentManagedThreadId,
                 Thread.CurrentThread.Name,
@@ -113,7 +113,7 @@ public sealed class SptLogger<T>(SptLoggerConfiguration configuration, SPTLogger
         loggerDispatcher.Log(
             new SptLogMessage(
                 _category,
-                DateTime.UtcNow,
+                DateTime.Now,
                 LogLevel.Critical,
                 Environment.CurrentManagedThreadId,
                 Thread.CurrentThread.Name,
@@ -130,7 +130,7 @@ public sealed class SptLogger<T>(SptLoggerConfiguration configuration, SPTLogger
         loggerDispatcher.Log(
             new SptLogMessage(
                 _category,
-                DateTime.UtcNow,
+                DateTime.Now,
                 level,
                 Environment.CurrentManagedThreadId,
                 Thread.CurrentThread.Name,

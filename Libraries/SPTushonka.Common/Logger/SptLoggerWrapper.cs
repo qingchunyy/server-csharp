@@ -37,7 +37,7 @@ public sealed class SPTLoggerWrapper(string category, SPTLoggerDispatcher dispat
         dispatcher.Log(
             new SptLogMessage(
                 category,
-                DateTime.UtcNow,
+                DateTime.Now,
                 logLevel,
                 Environment.CurrentManagedThreadId,
                 Thread.CurrentThread.Name,
