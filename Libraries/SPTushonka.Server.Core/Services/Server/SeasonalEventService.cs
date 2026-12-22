@@ -477,6 +477,14 @@ public class SeasonalEventService(
     protected async Task GiveGiftAsync(MongoId playerId, string giftKey)
     {
         var giftData = giftService.GetGiftById(giftKey);
+        if (giftData is null)
+        {
+            // Mods can supply gift keys without providing the corresponding gift config
+            logger.Warning($"Gift {giftKey} does not exist, skipping");
+
+            return;
+        }
+
         if (!profileHelper.PlayerHasReceivedMaxNumberOfGift(playerId, giftKey, giftData.MaxToSendPlayer ?? 5))
         {
             await giftService.SendGiftToPlayerAsync(playerId, giftKey);

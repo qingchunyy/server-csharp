@@ -18,11 +18,6 @@ public class ChristmasEventApplier(SeasonalEventEffects effects, LocationTable l
         get { return SeasonalEventType.Christmas; }
     }
 
-    public IEnumerable<string> GiftKeys
-    {
-        get { return ["Christmas2022"]; }
-    }
-
     public void Apply(SeasonalEvent seasonalEvent, GlobalConfig globalConfig)
     {
         if (seasonalEvent.Settings?.EnableChristmasHideout ?? false)

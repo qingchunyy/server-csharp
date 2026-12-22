@@ -143,6 +143,12 @@ public class PmcChatResponseService(
         if (responseType == "pity")
         {
             var giftKeys = giftService.GetGiftIds();
+            if (!giftKeys.Any())
+            {
+                // Pity messages contain a gift code, so skip them when no gifts are configured
+                return null;
+            }
+
             var randomGiftKey = randomUtil.GetArrayValue(giftKeys);
 
             responseText = Regex.Replace(responseText, "/(%giftcode%)/gi", randomGiftKey);
