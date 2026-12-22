@@ -80,7 +80,7 @@
     "pmcbear",
     "pmcusec"
   ],
-  "chanceAssaultScavHasPlayerScavName": 10,
+  "chanceAssaultScavHasPlayerScavName": 0,
   "currencyStackSize": {
     "assault": {
       "5449016a4bdc2d6f028b456f": {
