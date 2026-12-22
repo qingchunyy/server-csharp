@@ -198,7 +198,7 @@
   },
   "isUsec": 50,
   "forceArmband": {
-    "enabled": true,
+    "enabled": false,
     "usec": "5b3f3af486f774679e752c1f",
     "bear": "5b3f3ade86f7746b6b790d8e"
   },
