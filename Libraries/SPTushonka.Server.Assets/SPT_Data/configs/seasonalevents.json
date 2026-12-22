@@ -26,7 +26,7 @@
     "container_shoreline_DesignStuff_00418",
     "container_woods_design_stuff_00328"
   ],
-  "enableSeasonalEventDetection": true,
+  "enableSeasonalEventDetection": false,
   "eventBossSpawns": {
     "christmas": {},
     "halloweensummon": {
@@ -1553,7 +1553,7 @@
   "eventWaves": {},
   "events": [
     {
-      "enabled": true,
+      "enabled": false,
       "endDay": "24",
       "endMonth": "11",
       "name": "halloween",
@@ -5053,7 +5053,7 @@
       "type": "HALLOWEENSUMMON"
     },
     {
-      "enabled": true,
+      "enabled": false,
       "endDay": "31",
       "endMonth": "12",
       "name": "christmas",
@@ -5088,7 +5088,7 @@
       "type": "RUNDDANS"
     },
     {
-      "enabled": true,
+      "enabled": false,
       "alwaysActive": false,
       "endDay": "20",
       "endMonth": "10",
