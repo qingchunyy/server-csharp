@@ -828,15 +828,6 @@ public class BotGenerator(
     /// <returns>Chosen game version</returns>
     protected string SetRandomisedGameVersionAndCategory(Info botInfo)
     {
-        // Special case
-        if (string.Equals(botInfo.Nickname, "nikita", StringComparison.OrdinalIgnoreCase))
-        {
-            botInfo.GameVersion = GameEditions.UNHEARD;
-            botInfo.MemberCategory = MemberCategory.Developer;
-
-            return botInfo.GameVersion;
-        }
-
         // Choose random weighted game version for bot
         botInfo.GameVersion = weightedRandomHelper.GetWeightedValue(pmcConfig.GameVersionWeight);
 

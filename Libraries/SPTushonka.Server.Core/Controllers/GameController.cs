@@ -46,12 +46,10 @@ public class GameController(
     SeasonalEventService seasonalEventService,
     ProfileActivityService profileActivityService,
     SaveServer saveServer,
-    BotConfig botConfig,
     CoreConfig coreConfig,
     HideoutConfig hideoutConfig,
     HttpConfig httpConfig,
     HealthConfig healthConfig,
-    PmcConfig pmcConfig,
     BattlePassDocumentLimitService battlePassDocumentLimitService,
     InitialSupportService initialSupportService,
     SeasonTable seasonTable
@@ -147,11 +145,6 @@ public class GameController(
 
         LogProfileDetails(fullProfile);
         SaveActiveModsToProfile(fullProfile);
-
-        if (pmcProfile.Info is not null)
-        {
-            AddPlayerToPmcNames(pmcProfile);
-        }
 
         if (pmcProfile.Skills?.Common is not null)
         {
@@ -385,34 +378,6 @@ public class GameController(
                     DateAdded = timeUtil.GetTimeStamp(),
                 }
             );
-        }
-    }
-
-    /// <summary>
-    ///     Add the logged in players name to PMC name pool
-    /// </summary>
-    /// <param name="pmcProfile">Profile of player to get name from</param>
-    protected void AddPlayerToPmcNames(PmcData pmcProfile)
-    {
-        var playerName = pmcProfile.Info?.Nickname;
-        if (playerName is null)
-        {
-            return;
-        }
-
-        // Official names can only be 15 chars in length
-        if (playerName.Length > botConfig.BotNameLengthLimit)
-        {
-            return;
-        }
-
-        foreach (var namePool in pmcConfig.PmcNames.Values)
-        {
-            // Skip if player name exists already
-            if (!namePool.FirstNames.Contains(playerName))
-            {
-                namePool.FirstNames.Add(playerName);
-            }
         }
     }
 

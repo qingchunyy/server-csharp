@@ -19,8 +19,7 @@ public class BotNameService(
     BotHelper botHelper,
     RandomUtil randomUtil,
     ServerLocalisationService serverLocalisationService,
-    BotConfig botConfig,
-    PmcConfig pmcConfig
+    BotConfig botConfig
 )
 {
     protected readonly Lock LockObject = new();
@@ -61,7 +60,7 @@ public class BotNameService(
         {
             // Get bot name with leading/trailing whitespace removed
             var name = isPmc // Explicit handling of PMCs, all other bots will get "first_name last_name"
-                ? botHelper.GetPmcNicknameOfMaxLength(botConfig.BotNameLengthLimit, botGenerationDetails.Side)
+                ? randomUtil.GetArrayValue(botJsonTemplate.FirstNames)
                 : $"{randomUtil.GetArrayValue(botJsonTemplate.FirstNames)} {(botJsonTemplate.LastNames.Any() ? randomUtil.GetArrayValue(botJsonTemplate.LastNames) : "")}";
 
             // Override the incomplete name produced by the dumped Tagilla Agro data
@@ -156,8 +155,7 @@ public class BotNameService(
     /// <returns>PMC name as string</returns>
     protected string GetRandomPmcName()
     {
-        var pmcNames = pmcConfig.PmcNames.Values.SelectMany(pool => pool.FirstNames).ToList();
-
-        return randomUtil.GetArrayValue(pmcNames);
+        // Simulated player scav names were not length-limited when read from the config
+        return botHelper.GetPmcNicknameOfMaxLength(int.MaxValue);
     }
 }

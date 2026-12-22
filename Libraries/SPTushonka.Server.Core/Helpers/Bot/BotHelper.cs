@@ -192,14 +192,9 @@ public class BotHelper(ISptLogger<BotHelper> logger, BotTable botTable, RandomUt
     /// <returns></returns>
     protected List<string> GatherPmcNamesOfLength(string chosenFaction, int maxLength)
     {
-        // Ensure faction is legit before gathering
-        if (!pmcConfig.PmcNames.TryGetValue(chosenFaction, out var namePool))
-        {
-            logger.Error($"Unknown faction: {chosenFaction} Defaulting to: {Sides.Usec}");
-            namePool = pmcConfig.PmcNames[Sides.Usec.ToLowerInvariant()];
-        }
+        var firstNames = GetBotTemplate(GetPmcTypeBySide(chosenFaction))?.FirstNames ?? [];
 
-        var matchingNames = namePool.FirstNames.Where(name => name.Length <= maxLength).ToList();
+        var matchingNames = firstNames.Where(name => name.Length <= maxLength).ToList();
         if (matchingNames.Count != 0)
         {
             return matchingNames;
@@ -210,6 +205,6 @@ public class BotHelper(ISptLogger<BotHelper> logger, BotTable botTable, RandomUt
         );
 
         // Return a random string from names
-        return namePool.FirstNames.ToList();
+        return firstNames.ToList();
     }
 }
