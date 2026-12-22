@@ -190,7 +190,7 @@
     "68f119c6121d878a2303eee3",
     "68f11adfcd0babab2c0fb003"
   ],
-  "useDifficultyOverride": false,
+  "useDifficultyOverride": true,
   "difficulty": "AsOnline",
   "botRelativeLevelDelta": {
     "min": 70,
