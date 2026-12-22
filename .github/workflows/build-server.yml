@@ -1,0 +1,265 @@
+name: Build Server
+
+on:
+  workflow_dispatch:
+    inputs:
+      spt_version:
+        description: "SPT version (leave blank to use Build.props)"
+        required: false
+        type: string
+      build_type:
+        description: "SPT build type"
+        required: true
+        type: choice
+        default: RELEASE
+        options:
+          - RELEASE
+          - DEBUG
+          - BLEEDINGEDGE
+          - BLEEDINGEDGEMODS
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.repository }}
+  cancel-in-progress: false
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: 1
+  DOTNET_NOLOGO: 1
+
+jobs:
+  build:
+    name: Build server (Windows and Linux)
+    outputs:
+      version: ${{ steps.metadata.outputs.version }}
+      commit: ${{ steps.metadata.outputs.commit }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+        with:
+          repository: ${{ github.repository }}
+          ref: ${{ github.sha }}
+          lfs: false
+
+      - name: Configure Git LFS
+        shell: bash
+        run: |
+          git lfs install
+          git config -f .lfsconfig lfs.url https://lfs.sp-tushonka.com/sp-tushonka/server-csharp
+          git config -f .lfsconfig lfs.locksverify false
+          git lfs pull
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6.1.0
+        with:
+          dotnet-version: |
+            10.0.x
+            11.0.x
+
+      - name: Build Metadata
+        id: metadata
+        shell: bash
+        env:
+          INPUT_VERSION: ${{ inputs.spt_version }}
+          INPUT_BUILD_TYPE: ${{ inputs.build_type }}
+        run: |
+          set -euo pipefail
+
+          VERSION="$INPUT_VERSION"
+          if [[ -z "$VERSION" ]]; then
+            VERSION="$(dotnet msbuild Build.props -nologo -getProperty:SptVersion)"
+          fi
+
+          if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::SPT version must use the X.Y.Z format; got '$VERSION'."
+            exit 1
+          fi
+
+          case "$INPUT_BUILD_TYPE" in
+            RELEASE|BLEEDINGEDGEMODS) BUILD_CONFIG=Release ;;
+            DEBUG|BLEEDINGEDGE) BUILD_CONFIG=Debug ;;
+            *)
+              echo "::error::Unsupported SPT build type '$INPUT_BUILD_TYPE'."
+              exit 1
+              ;;
+          esac
+
+          {
+            echo "version=$VERSION"
+            echo "build_type=$INPUT_BUILD_TYPE"
+            echo "build_config=$BUILD_CONFIG"
+            echo "target_framework=$(dotnet msbuild Build.props -nologo -getProperty:TargetFramework)"
+            echo "commit=$(git rev-parse --short HEAD)"
+            echo "build_time=$(date -u +%Y%m%d)"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Publish Server
+        shell: bash
+        env:
+          SPT_VERSION: ${{ steps.metadata.outputs.version }}
+          SPT_BUILD_TYPE: ${{ steps.metadata.outputs.build_type }}
+          BUILD_CONFIG: ${{ steps.metadata.outputs.build_config }}
+          SPT_COMMIT: ${{ steps.metadata.outputs.commit }}
+          SPT_BUILD_TIME: ${{ steps.metadata.outputs.build_time }}
+          TARGET_FRAMEWORK: ${{ steps.metadata.outputs.target_framework }}
+        run: |
+          set -euo pipefail
+
+          for RID in linux-x64 win-x64; do
+            dotnet publish SPTushonka.Server/SPTushonka.Server.csproj \
+              -c "$BUILD_CONFIG" \
+              -f "$TARGET_FRAMEWORK" \
+              -r "$RID" \
+              -p:IncludeNativeLibrariesForSelfExtract=true \
+              -p:PublishSingleFile=false \
+              --self-contained false \
+              -p:SptBuildType="$SPT_BUILD_TYPE" \
+              -p:SptVersion="$SPT_VERSION" \
+              -p:SptBuildTime="$SPT_BUILD_TIME" \
+              -p:SptCommit="$SPT_COMMIT" \
+              -p:IsPublish=true
+          done
+
+      - name: Package Windows Server
+        shell: pwsh
+        env:
+          PUBLISH_DIR: SPTushonka.Server/bin/${{ steps.metadata.outputs.build_config }}/${{ steps.metadata.outputs.target_framework }}/win-x64/publish
+          PACKAGE_PATH: artifacts/SPT-Server-${{ steps.metadata.outputs.version }}-win-x64-${{ steps.metadata.outputs.commit }}.zip
+        run: |
+          New-Item -ItemType Directory -Force -Path artifacts | Out-Null
+          Compress-Archive -Path "$env:PUBLISH_DIR/*" -DestinationPath "$env:PACKAGE_PATH" -Force
+
+      - name: Package Linux Server
+        shell: bash
+        env:
+          PUBLISH_DIR: SPTushonka.Server/bin/${{ steps.metadata.outputs.build_config }}/${{ steps.metadata.outputs.target_framework }}/linux-x64/publish
+          ARTIFACT_BASENAME: SPT-Server-${{ steps.metadata.outputs.version }}-linux-x64-${{ steps.metadata.outputs.commit }}
+        run: |
+          set -euo pipefail
+
+          chmod +x "$PUBLISH_DIR/SPT.Server.Linux"
+          mkdir -p artifacts
+          tar -C "$PUBLISH_DIR" -czf "artifacts/$ARTIFACT_BASENAME.tar.gz" .
+
+      - name: Upload Windows Server
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          path: artifacts/SPT-Server-${{ steps.metadata.outputs.version }}-win-x64-${{ steps.metadata.outputs.commit }}.zip
+          if-no-files-found: error
+          archive: false
+          overwrite: true
+          retention-days: 14
+
+      - name: Upload Linux Server
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          path: artifacts/SPT-Server-${{ steps.metadata.outputs.version }}-linux-x64-${{ steps.metadata.outputs.commit }}.tar.gz
+          if-no-files-found: error
+          archive: false
+          overwrite: true
+          retention-days: 14
+
+  release:
+    name: Publish prerelease
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - name: Download Packages
+        uses: actions/download-artifact@v8.0.2
+        with:
+          pattern: SPT-Server-*
+          path: release-assets
+          merge-multiple: true
+          skip-decompress: true
+
+      - name: Verify Packages
+        shell: bash
+        env:
+          VERSION: ${{ needs.build.outputs.version }}
+          COMMIT: ${{ needs.build.outputs.commit }}
+          PREFIX: SPT-Server
+        run: |
+          set -euo pipefail
+          test -f "release-assets/$PREFIX-$VERSION-win-x64-$COMMIT.zip"
+          test -f "release-assets/$PREFIX-$VERSION-linux-x64-$COMMIT.tar.gz"
+
+      - name: Generate SHA256SUMS
+        shell: bash
+        env:
+          VERSION: ${{ needs.build.outputs.version }}
+          COMMIT: ${{ needs.build.outputs.commit }}
+          PREFIX: SPT-Server
+        run: |
+          set -euo pipefail
+          cd release-assets
+          sha256sum \
+            "$PREFIX-$VERSION-win-x64-$COMMIT.zip" \
+            "$PREFIX-$VERSION-linux-x64-$COMMIT.tar.gz" \
+            > SHA256SUMS
+
+      - name: Move Existing Tag
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: v${{ needs.build.outputs.version }}
+          COMMIT: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+
+          if REF="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" 2>&1)"; then
+            gh api --method PATCH "repos/$GITHUB_REPOSITORY/git/refs/tags/$TAG" \
+              -f sha="$COMMIT" \
+              -F force=true
+          elif [[ "$REF" != *"Not Found"* ]]; then
+            echo "$REF" >&2
+            exit 1
+          fi
+
+      - name: Publish Prerelease
+        uses: softprops/action-gh-release@v3.1.0
+        with:
+          tag_name: v${{ needs.build.outputs.version }}
+          target_commitish: ${{ github.sha }}
+          name: SPT Server ${{ needs.build.outputs.version }}
+          repository: ${{ github.repository }}
+          token: ${{ secrets.GITHUB_TOKEN }}
+          prerelease: true
+          draft: false
+          generate_release_notes: true
+          make_latest: false
+          files: release-assets/*
+          overwrite_files: true
+          fail_on_unmatched_files: true
+
+      - name: Remove Old Packages
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: v${{ needs.build.outputs.version }}
+          VERSION: ${{ needs.build.outputs.version }}
+          COMMIT: ${{ needs.build.outputs.commit }}
+          PREFIX: SPT-Server
+        run: |
+          set -euo pipefail
+
+          EXPECTED_WIN="$PREFIX-$VERSION-win-x64-$COMMIT.zip"
+          EXPECTED_LINUX="$PREFIX-$VERSION-linux-x64-$COMMIT.tar.gz"
+
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" \
+            --jq '.assets[] | [.id, .name] | @tsv' |
+            while IFS=$'\t' read -r ID NAME; do
+              case "$NAME" in
+                "$EXPECTED_WIN"|"$EXPECTED_LINUX"|SHA256SUMS)
+                  ;;
+                "$PREFIX"-*)
+                  gh api --method DELETE "repos/$GITHUB_REPOSITORY/releases/assets/$ID"
+                  ;;
+              esac
+            done
