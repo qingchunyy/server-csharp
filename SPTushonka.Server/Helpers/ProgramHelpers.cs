@@ -99,17 +99,6 @@ public static class ProgramHelpers
 
         builder.Services.AddHttpContextAccessor();
         builder.Services.AddHttpClient();
-        builder.Services.AddHttpClient(
-            "Github",
-            httpClient =>
-            {
-                httpClient.BaseAddress = new Uri("https://api.github.com/");
-
-                // These headers are _required_ by GitHub API
-                httpClient.DefaultRequestHeaders.UserAgent.TryParseAdd("spt-csharp-server");
-                httpClient.DefaultRequestHeaders.Add("X-GitHub-Api-Version", "2022-11-28");
-            }
-        );
     }
 
     public static ServiceProvider CreateEarlySptProvider(
