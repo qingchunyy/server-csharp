@@ -54,7 +54,7 @@
     "condition": {
       "5422acb9af1c889c16000029": {
         "_name": "WEAPON",
-        "conditionChance": 0.2,
+        "conditionChance": 0.1,
         "current": {
           "max": 1,
           "min": 0
@@ -66,7 +66,7 @@
       },
       "543be5664bdc2dd4348b4569": {
         "_name": "MEDS",
-        "conditionChance": 0.2,
+        "conditionChance": 0.1,
         "current": {
           "max": 1,
           "min": 0
@@ -78,7 +78,7 @@
       },
       "543be5e94bdc2df1348b4568": {
         "_name": "KEY",
-        "conditionChance": 0.04,
+        "conditionChance": 0,
         "current": {
           "max": 1,
           "min": 0
@@ -90,7 +90,7 @@
       },
       "543be6674bdc2df1348b4569": {
         "_name": "FOOD_DRINK",
-        "conditionChance": 0.05,
+        "conditionChance": 0,
         "current": {
           "max": 1,
           "min": 1
@@ -102,7 +102,7 @@
       },
       "5447e0e74bdc2d3c308b4567": {
         "_name": "SPEC_ITEM",
-        "conditionChance": 0.3,
+        "conditionChance": 0.1,
         "current": {
           "max": 1,
           "min": 0
@@ -114,7 +114,7 @@
       },
       "5448e5284bdc2dcb718b4567": {
         "_name": "VEST",
-        "conditionChance": 0.2,
+        "conditionChance": 0.1,
         "current": {
           "max": 1,
           "min": 0
@@ -126,7 +126,7 @@
       },
       "5448e54d4bdc2dcc718b4568": {
         "_name": "ARMOR",
-        "conditionChance": 0.2,
+        "conditionChance": 0.1,
         "current": {
           "max": 1,
           "min": 0
@@ -138,7 +138,7 @@
       },
       "5448e5724bdc2ddf718b4568": {
         "_name": "VISORS",
-        "conditionChance": 0.32,
+        "conditionChance": 0.1,
         "current": {
           "max": 1,
           "min": 0
@@ -150,7 +150,7 @@
       },
       "57bef4c42459772e8d35a53b": {
         "_name": "ARMORED_EQUIPMENT",
-        "conditionChance": 0.25,
+        "conditionChance": 0.1,
         "current": {
           "max": 1,
           "min": 0
@@ -162,7 +162,7 @@
       },
       "5a341c4086f77401f2541505": {
         "_name": "HELMETS",
-        "conditionChance": 0.32,
+        "conditionChance": 0.1,
         "current": {
           "max": 1,
           "min": 0
@@ -174,7 +174,7 @@
       },
       "5a341c4686f77469e155819e": {
         "_name": "FACECOVER",
-        "conditionChance": 0.32,
+        "conditionChance": 0.1,
         "current": {
           "max": 1,
           "min": 0
@@ -186,7 +186,7 @@
       },
       "5c164d2286f774194c5e69fa": {
         "_name": "KEYCARD",
-        "conditionChance": 0.04,
+        "conditionChance": 0,
         "current": {
           "max": 1,
           "min": 0
@@ -198,7 +198,7 @@
       },
       "5d650c3e815116009f6201d2": {
         "_name": "FUEL",
-        "conditionChance": 0.23,
+        "conditionChance": 0.1,
         "current": {
           "max": 1,
           "min": 1
@@ -210,7 +210,7 @@
       },
       "644120aa86ffbe10ee032b6f": {
         "_name": "ARMOR_PLATE",
-        "conditionChance": 0.45,
+        "conditionChance": 0.1,
         "current": {
           "max": 1,
           "min": 0
@@ -222,7 +222,7 @@
       },
       "65649eb40bf0ed77b8044453": {
         "_name": "BUILT_IN_INSERTS",
-        "conditionChance": 0.3,
+        "conditionChance": 0.1,
         "current": {
           "max": 1,
           "min": 0
@@ -269,21 +269,21 @@
     "offerItemCount": {
       "default": {
         "max": 30,
-        "min": 7
+        "min": 10
       },
       "543be5cb4bdc2deb348b4568": {
         "max": 20,
         "min": 5
       },
       "5485a8684bdc2da71d8b4567": {
-        "max": 14,
-        "min": 3
+        "max": 20,
+        "min": 5
       }
     },
     "pack": {
       "chancePercent": 0.5,
-      "itemCountMax": 17,
-      "itemCountMin": 4,
+      "itemCountMax": 20,
+      "itemCountMin": 2,
       "itemTypeWhitelist": [
         "5448eb774bdc2d0a728b4567",
         "5448e8d64bdc2dce718b4568",
@@ -297,16 +297,16 @@
     },
     "priceRanges": {
       "default": {
-        "max": 1.2,
-        "min": 0.8
+        "max": 1.02,
+        "min": 0.98
       },
       "pack": {
-        "max": 0.96,
-        "min": 0.75
+        "max": 0.98,
+        "min": 0.96
       },
       "preset": {
-        "max": 1.05,
-        "min": 0.95
+        "max": 1.02,
+        "min": 0.98
       }
     },
     "purchasesAreFoundInRaid": false,
@@ -350,7 +350,7 @@
         "newPriceHandbookMultiplier": 11
       }
     },
-    "useTraderPriceForOffersIfHigher": true,
+    "useTraderPriceForOffersIfHigher": false,
     "generateBaseFleaPrices": {
       "useHandbookPrice": false,
       "generatePresetPriceByChildren": true,
@@ -374,10 +374,10 @@
   },
   "sell": {
     "chance": {
-      "base": 50,
+      "base": 100,
       "maxSellChancePercent": 100,
       "minSellChancePercent": 0,
-      "sellMultiplier": 1.24
+      "sellMultiplier": 1.02
     },
     "expireSeconds": 71,
     "fees": true,
@@ -387,7 +387,7 @@
       "unheard_edition": 336
     },
     "time": {
-      "max": 1,
+      "max": 2,
       "min": 0
     }
   },
