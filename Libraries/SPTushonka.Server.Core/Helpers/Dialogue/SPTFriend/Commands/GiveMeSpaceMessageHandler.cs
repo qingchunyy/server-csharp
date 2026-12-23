@@ -37,7 +37,8 @@ public class GiveMeSpaceMessageHandler(
     {
         const string stashRowGiftId = "StashRows";
         var maxGiftsToSendCount = coreConfig.Features.ChatbotFeatures.CommandUseLimits[stashRowGiftId] ?? 5;
-        if (profileHelper.PlayerHasReceivedMaxNumberOfGift(sessionId, stashRowGiftId, maxGiftsToSendCount))
+        // A non-positive limit disables stash expansion for all profiles.
+        if (maxGiftsToSendCount <= 0 || profileHelper.PlayerHasReceivedMaxNumberOfGift(sessionId, stashRowGiftId, maxGiftsToSendCount))
         {
             mailSendService.SendUserMessageToPlayer(
                 sessionId,

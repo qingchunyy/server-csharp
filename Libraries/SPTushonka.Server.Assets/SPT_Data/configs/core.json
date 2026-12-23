@@ -39,7 +39,7 @@
         "giveCommandEnabled": true
       },
       "commandUseLimits": {
-        "StashRows": 28
+        "StashRows": 0
       },
       "ids": {
         "commando": "6723fd51c5924c57ce0ca01e",
