@@ -520,7 +520,7 @@
     }
   },
   "forceHealingItemsIntoSecure": true,
-  "allPMCsHavePlayerNameWithRandomPrefixChance": 1,
+  "allPMCsHavePlayerNameWithRandomPrefixChance": 0,
   "locationSpecificPmcLevelOverride": {
     "sandbox": {
       "min": 1,
