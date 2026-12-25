@@ -125,18 +125,26 @@ public sealed class SPTStartupHostedService(
         }
     }
 
+    // Disable only meme startup messages while preserving other dated startup messages.
+    private static readonly bool _enableStartMemeMessages = false;
+
     private string GetRandomisedStartMessage()
     {
         var today = DateTime.Now;
         foreach (var message in _datedStartMessages)
         {
+            if (message.KeyPrefix == "server_start_meme_" && !_enableStartMemeMessages)
+            {
+                continue;
+            }
+
             if (today.Month == message.Month && today.Day == message.Day && randomUtil.GetChance100(message.ChancePercent))
             {
                 return serverLocalisationService.GetRandomTextThatMatchesPartialKey(message.KeyPrefix);
             }
         }
 
-        if (randomUtil.GetInt(1, 1000) > 999)
+        if (_enableStartMemeMessages && randomUtil.GetInt(1, 1000) > 999)
         {
             return serverLocalisationService.GetRandomTextThatMatchesPartialKey("server_start_meme_");
         }
