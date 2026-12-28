@@ -34,9 +34,16 @@ public class QuestChapterStartTests
     private static readonly MongoId Doxed = new("6ac4c726a3ea5ab42a074d3a");
     private static readonly MongoId UnheardDocumentsTask = new("67ced01df816f16d9a00d586");
     private static readonly MongoId UnheardDocumentsGate = new("694a6c7b2ff4f21af6040103");
-    private static readonly MongoId SaviorLastMission = new("67bdf8c066ca1d79a202463a");
+    private static readonly MongoId EvidenceHandOver = new("67bdeeee884b40ea9d08b5c4");
     private static readonly MongoId EvidenceContainerTask = new("692d64d15848ea322008ffd1");
     private static readonly MongoId EvidenceContainerRequested = new("692d6e97fd26fb2545858071");
+    private static readonly MongoId CultistChapter = new("6903d779fdfc4078740a4bd0");
+    private static readonly MongoId CultistSymbolsTask = new("68e79a92aded99fd1a06023c");
+    private static readonly MongoId CultistKillTask = new("68e79a966656898e78015019");
+    private static readonly MongoId CultistLead = new("69152d020a086d181f00a0e9");
+    private static readonly MongoId CultistLeadTask = new("69152d0baf875c1a1b0840bf");
+    private static readonly MongoId CultistNextTask = new("68588ec88b0cb7b6f80f9339");
+    private static readonly MongoId CultistNote = new("689b52ff147eeab4410ecd16");
 
     private QuestHelper _questHelper = default!;
     private RepairStoryChapters _repairStoryChapters = default!;
@@ -126,6 +133,39 @@ public class QuestChapterStartTests
 
         shown = _questHelper.GetClientQuests(AddProfile(fallingSkiesStarter, firstTask));
         Assert.That(shown.Single(q => q.Id == praporTask).SptStatus, Is.EqualTo(QuestStatusEnum.Started), "first task done");
+    }
+
+    [Test]
+    public void GetClientQuests_KermanGaveTheCultistLead_StartsTheChapterWithTheTaskOfTheLead()
+    {
+        var sessionId = AddProfile(TourQuest, CultistLead);
+
+        _questHelper.GetClientQuests(sessionId);
+
+        var pmc = _saveServer.GetProfile(sessionId).CharacterData!.PmcData!;
+        Assert.That(pmc.GetQuestStatus(CultistChapter), Is.EqualTo(QuestStatusEnum.Started), "chapter");
+        Assert.That(pmc.GetQuestStatus(CultistLeadTask), Is.EqualTo(QuestStatusEnum.Started), "task of the lead");
+        Assert.That(pmc.Quests!.Any(q => q.QId == CultistSymbolsTask || q.QId == CultistKillTask), Is.False, "other starts");
+        Assert.That(pmc.Quests!.Any(q => q.QId == CultistNextTask), Is.False, "next task");
+    }
+
+    [TestCase("68e79a92aded99fd1a06023c")]
+    [TestCase("68e79a966656898e78015019")]
+    [TestCase("69152d0baf875c1a1b0840bf")]
+    public void GetClientQuests_OneOfTheCultistStartsDone_StartsTheNextTaskOnly(string start)
+    {
+        var sessionId = AddProfile(TourQuest, new MongoId(start));
+        AddQuest(sessionId, CultistChapter, QuestStatusEnum.Started);
+        var pmc = _saveServer.GetProfile(sessionId).CharacterData!.PmcData!;
+        pmc.CompletableItems = new Dictionary<MongoId, bool> { { CultistNote, true } };
+
+        _questHelper.GetClientQuests(sessionId);
+
+        Assert.That(pmc.GetQuestStatus(CultistNextTask), Is.EqualTo(QuestStatusEnum.Started), "next task");
+        foreach (var other in new[] { CultistSymbolsTask, CultistKillTask, CultistLeadTask })
+        {
+            Assert.That(pmc.Quests!.Any(q => q.QId == other), Is.EqualTo(other == new MongoId(start)), other.ToString());
+        }
     }
 
     [TestCase(2, "67b892b6b4c09aae5309c275", "6a04fa8fdbe08101c1015160")]
@@ -536,18 +576,18 @@ public class QuestChapterStartTests
         Assert.That(_saveServer.GetProfile(sessionId).CharacterData!.PmcData!.Quests!.Any(q => q.QId == dialogueTask), Is.False);
     }
 
-    [TestCase(QuestStatusEnum.Started, 0, QuestStatusEnum.Started)]
-    [TestCase(QuestStatusEnum.Started, 1, QuestStatusEnum.Fail)]
-    [TestCase(QuestStatusEnum.FailRestartable, 0, QuestStatusEnum.Fail)]
-    [TestCase(QuestStatusEnum.Success, 0, QuestStatusEnum.Fail)]
-    public void GetClientQuests_EvidenceContainerTaskFailed_RestartsWhileTheLastMissionRuns(
-        QuestStatusEnum lastMission,
+    [TestCase(QuestStatusEnum.Success, 0, QuestStatusEnum.Started)]
+    [TestCase(QuestStatusEnum.Success, 1, QuestStatusEnum.Fail)]
+    [TestCase(QuestStatusEnum.Started, 0, QuestStatusEnum.Fail)]
+    [TestCase(QuestStatusEnum.Fail, 0, QuestStatusEnum.Fail)]
+    public void GetClientQuests_EvidenceContainerTaskFailed_RestartsOnceTheEvidenceIsHandedOver(
+        QuestStatusEnum handOver,
         int containerRequested,
         QuestStatusEnum expected
     )
     {
         var sessionId = AddProfile();
-        AddQuest(sessionId, SaviorLastMission, lastMission);
+        AddQuest(sessionId, EvidenceHandOver, handOver);
         AddQuest(sessionId, EvidenceContainerTask, QuestStatusEnum.Fail);
         var pmc = _saveServer.GetProfile(sessionId).CharacterData!.PmcData!;
         pmc.Variables![EvidenceContainerRequested] = containerRequested;
@@ -1070,9 +1110,10 @@ public class QuestChapterStartTests
         Assert.That(_questHelper.GetClientQuests(sessionId).Single(q => q.Id == new MongoId(quest)).SptStatus, Is.EqualTo(expected));
     }
 
-    // Breathing Room and Security ship without start conditions, live still asks for these quests
+    // Breathing Room, Security and the evidence container task ship without start conditions, live still asks for these quests
     [TestCase("6864fcef9809a149400dd2ee", "686404d348e7bb4146002cac")]
     [TestCase("626148334149f1149b5b12ca", "68f4d992fa1bcd70ee0f4ecb")]
+    [TestCase("692d64d15848ea322008ffd1", "67bdeeee884b40ea9d08b5c4")]
     public void GetClientQuests_HiddenGate_OpensAfterThePrerequisiteQuest(string questId, string prerequisiteId)
     {
         var quest = new MongoId(questId);
@@ -1493,6 +1534,31 @@ public class QuestChapterStartTests
         var shown = _questHelper.GetClientQuests(sessionId).SingleOrDefault(q => q.Id == techFiles);
 
         Assert.That(shown?.SptStatus, Is.EqualTo(expected));
+    }
+
+    [TestCase(QuestStatusEnum.Locked, false)]
+    [TestCase(QuestStatusEnum.Started, true)]
+    [TestCase(QuestStatusEnum.Success, false)]
+    public void GetClientQuests_LightkeepersDocument_OffersMechanicsMessageWhileThePlayerLooksForIt(QuestStatusEnum search, bool offered)
+    {
+        var batya = new MongoId("68da36cf7cff54fc6109874a");
+        var message = new MongoId("69125a515cc634a9240dbf98");
+        var sessionId = AddProfile();
+        AddQuest(sessionId, batya, QuestStatusEnum.Started);
+        AddQuest(sessionId, new MongoId("68caba4119f13a8d1b0ad3ac"), search);
+        var pmc = _saveServer.GetProfile(sessionId).CharacterData!.PmcData!;
+        pmc.TradersInfo![Traders.MECHANIC] = new TraderInfo
+        {
+            LoyaltyLevel = 1,
+            Standing = 0,
+            Unlocked = true,
+        };
+
+        var shown = _questHelper.GetClientQuests(sessionId).SingleOrDefault(q => q.Id == message);
+
+        Assert.That(shown?.SptStatus, Is.EqualTo(offered ? QuestStatusEnum.AvailableForStart : (QuestStatusEnum?)null));
+        Assert.That(pmc.Quests!.Any(quest => quest.QId == message), Is.False);
+        Assert.That(pmc.GetQuestStatus(batya) == QuestStatusEnum.Success, Is.EqualTo(search == QuestStatusEnum.Success));
     }
 
     [TestCase("5ae448a386f7744d3730fff0", false)]
