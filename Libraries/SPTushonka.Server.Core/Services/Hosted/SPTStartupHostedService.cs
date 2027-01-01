@@ -125,26 +125,26 @@ public sealed class SPTStartupHostedService(
         }
     }
 
-    // Disable only meme startup messages while preserving other dated startup messages.
-    private static readonly bool _enableStartMemeMessages = false;
+    // Disable all special startup messages and always show the standard startup message.
+    private static readonly bool _enableSpecialStartMessages = false;
 
     private string GetRandomisedStartMessage()
     {
+        if (!_enableSpecialStartMessages)
+        {
+            return serverLocalisationService.GetText("server_start_success");
+        }
+
         var today = DateTime.Now;
         foreach (var message in _datedStartMessages)
         {
-            if (message.KeyPrefix == "server_start_meme_" && !_enableStartMemeMessages)
-            {
-                continue;
-            }
-
             if (today.Month == message.Month && today.Day == message.Day && randomUtil.GetChance100(message.ChancePercent))
             {
                 return serverLocalisationService.GetRandomTextThatMatchesPartialKey(message.KeyPrefix);
             }
         }
 
-        if (_enableStartMemeMessages && randomUtil.GetInt(1, 1000) > 999)
+        if (randomUtil.GetInt(1, 1000) > 999)
         {
             return serverLocalisationService.GetRandomTextThatMatchesPartialKey("server_start_meme_");
         }
